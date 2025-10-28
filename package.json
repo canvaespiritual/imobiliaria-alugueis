@@ -1,0 +1,17 @@
+{
+  "name": "imobiliaria-alugueis",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "csv-parse": "^5.5.6",
+    "dayjs": "^1.11.10",
+    "express": "^4.19.2",
+    "multer": "^2.0.0",
+    "nanoid": "^5.0.7",
+    "sqlite3": "^5.1.7"
+  }
+}
