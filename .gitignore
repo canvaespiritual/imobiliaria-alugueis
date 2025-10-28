@@ -1,13 +1,8 @@
-# dependências e build
 node_modules/
-npm-debug.log*
-coverage/
-
-# uploads e banco local
 uploads/
 data/
 data.db
-
-# envs
+npm-debug.log*
+coverage/
 .env
 .env.*
