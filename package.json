@@ -6,6 +6,7 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "archiver": "^7.0.1",
     "body-parser": "^1.20.2",
     "csv-parse": "^5.5.6",
     "dayjs": "^1.11.10",

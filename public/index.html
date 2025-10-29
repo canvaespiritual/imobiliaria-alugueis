@@ -2,198 +2,129 @@
 <html>
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Controle de Aluguéis — Gerson Imóveis</title>
-  <style>
-    :root { --accent:#0b5fff; --danger:#d12; --ok:#0a0; }
-    body{font-family:Arial,Helvetica,sans-serif;max-width:1100px;margin:24px auto;padding:0 12px;color:#111}
-    h2{margin:0 0 16px}
-    .card{border:1px solid #e6e6e6;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-    input,button,select{padding:8px;margin:4px;border:1px solid #ddd;border-radius:8px}
-    button.primary{background:var(--accent);color:#fff;border:none}
-    button.ghost{background:#fff}
-    table{width:100%;border-collapse:collapse;margin-top:12px}
-    th,td{border:1px solid #eee;padding:8px;text-align:left}
-    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px}
-    .pill.red{background:#fee;color:#b00;border:1px solid #f88}
-    .pill.green{background:#eefbea;color:#085;border:1px solid #9d9}
-    .row-actions button{margin-right:6px}
-    .muted{color:#666}
-  </style>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <h2>Controle de Aluguéis — Gerson Imóveis</h2>
+  <aside class="sidemenu">
+    <div class="brand">Gerson Imóveis</div>
+    <nav>
+      <button class="tablink active" data-tab="dashboard">Dashboard</button>
+      <button class="tablink" data-tab="cadastros">Cadastros</button>
+      <button class="tablink" data-tab="contratos">Contratos</button>
+    </nav>
+    <div class="menu-bottom">
+      <button id="btnExportCsv" class="ghost">Exportar CSV</button>
+      <button id="btnBackup" class="ghost">Backup .zip</button>
+    </div>
+  </aside>
 
-  <div class="card">
-    <h3>1) Importar planilha CSV</h3>
-    <form id="csvForm">
-      <input type="file" name="csv" accept=".csv" required />
-      <button class="primary">Importar CSV</button>
-    </form>
-    <div id="csvResult" class="muted"></div>
+  <main class="content">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab active">
+      <header class="toolbar">
+        <div>
+          <label>Mês</label><input id="dashMonth" type="number" min="1" max="12">
+          <label>Ano</label><input id="dashYear" type="number" min="2000" max="2099">
+          <button id="dashToday" class="ghost">Hoje</button>
+          <button id="dashRefresh" class="primary">Atualizar</button>
+        </div>
+      </header>
+      <div id="kpis" class="cards"></div>
+    </section>
+
+    <!-- CADASTROS -->
+    <section id="tab-cadastros" class="tab">
+      <div class="cards">
+        <div class="card">
+  <h3>Importar planilha CSV</h3>
+  <form id="csvForm">
+    <input type="file" name="csv" accept=".csv" required />
+    <button class="primary">Importar CSV</button>
+  </form>
+  <div id="csvResult" class="muted"></div>
+  <div class="muted" style="margin-top:8px">
+    Cabeçalhos esperados: <code>address,owner,tenant,rent,commission,start_date,due_day,penalty_percent,property_type,end_contract_date</code>
   </div>
+</div>
 
-  <div class="card">
-    <h3>2) Novo contrato</h3>
-    <form id="contractForm" enctype="multipart/form-data">
-      <input name="address" placeholder="Endereço" />
-      <input name="owner_name" placeholder="Proprietário" />
-      <input name="tenant_name" placeholder="Inquilino" required />
-      <input name="rent_value" placeholder="Valor aluguel (ex: 1200)" type="number" step="0.01" />
-      <input name="commission" placeholder="Comissão (ex: 120)" type="number" step="0.01" />
-      <input name="start_date" placeholder="Data início (YYYY-MM-DD)" />
-      <input name="due_day" placeholder="Dia do vencimento (1-28)" type="number" />
-      <input name="penalty_percent" placeholder="% multa atraso" type="number" step="0.1" />
-      <input type="file" name="contract_file" />
-      <button class="primary">Salvar contrato</button>
-    </form>
-    <div id="contractResult" class="muted"></div>
-  </div>
+        <div class="card">
+          <h3>Novo Imóvel</h3>
+          <form id="formProperty">
+            <input name="address" placeholder="Endereço" required />
+            <input name="owner_name" placeholder="Proprietário" required />
+            <select name="status">
+              <option value="">(opcional) status</option>
+              <option value="ocupado">ocupado</option>
+              <option value="desocupado">desocupado</option>
+            </select>
+            <button class="primary">Salvar imóvel</button>
+          </form>
+          <div id="resProperty" class="muted"></div>
+        </div>
 
-  <div class="card">
-    <h3>3) Lista contratos</h3>
-    <button id="loadContracts" class="ghost">Atualizar lista</button>
-    <div id="contracts"></div>
-  </div>
+        <div class="card">
+          <h3>Novo Contrato</h3>
+          <form id="formContract" enctype="multipart/form-data">
+            <input name="address" placeholder="Endereço" />
+            <input name="owner_name" placeholder="Proprietário" />
+            <input name="tenant_name" placeholder="Inquilino" required />
+            <input name="rent_value" placeholder="Aluguel (ex: 1200)" type="number" step="0.01" />
+            <input name="commission" placeholder="Comissão (ex: 120)" type="number" step="0.01" />
+            <input name="start_date" placeholder="Início (YYYY-MM-DD)" />
+            <input name="due_day" placeholder="Vencimento (1-28)" type="number" />
+            <input name="penalty_percent" placeholder="% Multa atraso" type="number" step="0.1" />
+            <label>Arquivo contrato</label><input type="file" name="contract_file" />
+            <button class="primary">Salvar contrato</button>
+          </form>
+          <div id="resContract" class="muted"></div>
+        </div>
+      </div>
+    </section>
 
-  <div class="card">
-    <h3>4) Alerts (vencidos / a vencer)</h3>
-    <button id="loadAlerts" class="ghost">Ver alerts (próx 7 dias)</button>
-    <div id="alerts"></div>
-  </div>
+    <!-- CONTRATOS -->
+    <section id="tab-contratos" class="tab">
+      <header class="toolbar">
+        <div class="filters">
+          <select id="fltStatus">
+            <option value="all">Todos</option>
+            <option value="ativo">Ativos</option>
+            <option value="encerrado">Encerrados</option>
+          </select>
+          <select id="fltSituacao">
+            <option value="all">Situação (mês)</option>
+            <option value="em_dia">Em dia</option>
+            <option value="atrasado">Atrasado</option>
+          </select>
+          <select id="sortBy">
+            <option value="rent_value">Aluguel</option>
+            <option value="due_day">Vencimento</option>
+            <option value="tenant_name">Inquilino</option>
+          </select>
+          <select id="sortDir">
+            <option value="desc">↓</option>
+            <option value="asc">↑</option>
+          </select>
+          <button id="btnReload" class="ghost">Atualizar</button>
+        </div>
+      </header>
 
-  <!-- Modal simples -->
-  <div id="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); align-items:center; justify-content:center;">
-    <div style="background:#fff; padding:16px; border-radius:12px; min-width:320px; max-width:90vw;">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3 id="modalTitle" style="margin:0 0 8px"></h3>
-        <button onclick="closeModal()">✕</button>
+      <div id="contractsTable" class="tablewrap"></div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="modalbox">
+      <div class="modalhead">
+        <h3 id="modalTitle"></h3>
+        <button id="modalClose">✕</button>
       </div>
       <div id="modalBody"></div>
     </div>
   </div>
 
-<script>
-const modal = document.getElementById('modal');
-const modalTitle = document.getElementById('modalTitle');
-const modalBody = document.getElementById('modalBody');
-const openModal = (title, html) => { modalTitle.textContent = title; modalBody.innerHTML = html; modal.style.display='flex'; }
-const closeModal = () => { modal.style.display='none'; modalBody.innerHTML=''; }
-
-document.getElementById('csvForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const res = await fetch('/api/upload-csv', { method:'POST', body: f });
-  const j = await res.json();
-  document.getElementById('csvResult').innerText = JSON.stringify(j);
-  loadContracts();
-};
-
-document.getElementById('contractForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const res = await fetch('/api/contracts', { method:'POST', body: f });
-  const j = await res.json();
-  document.getElementById('contractResult').innerText = 'Contrato salvo: ' + (j.contract ? j.contract.id : JSON.stringify(j));
-  e.target.reset();
-  loadContracts();
-};
-
-document.getElementById('loadContracts').onclick = loadContracts;
-
-async function loadContracts() {
-  const res = await fetch('/api/contracts');
-  const rows = await res.json();
-  let html = '<table><tr><th>Contrato</th><th>Endereço</th><th>Inquilino</th><th>Aluguel</th><th>Venc. (dia)</th><th>Ações</th></tr>';
-  rows.forEach(r => {
-    html += `<tr>
-      <td>${r.id}</td>
-      <td>${r.address || ''}</td>
-      <td>${r.tenant_name}</td>
-      <td>${r.rent_value}</td>
-      <td>${r.due_day}</td>
-      <td class="row-actions">
-        <button onclick="openMonthView('${r.id}','${r.tenant_name}')">Ver meses</button>
-        <button onclick="openPayForm('${r.id}','rent')">Registrar pagamento</button>
-        <button onclick="openPayForm('${r.id}','transfer')">Registrar repasse</button>
-      </td>
-    </tr>`;
-  });
-  html += '</table>';
-  document.getElementById('contracts').innerHTML = html;
-}
-
-function openPayForm(contractId, kind){
-  const title = kind==='rent' ? 'Registrar pagamento (inquilino)' : 'Registrar repasse (proprietário)';
-  const html = `
-    <form id="payForm" enctype="multipart/form-data">
-      <input name="contract_id" type="hidden" value="${contractId}"/>
-      <input name="kind" type="hidden" value="${kind}"/>
-      <label>Mês (1-12)</label><input name="month" type="number" min="1" max="12" required/><br/>
-      <label>Ano (YYYY)</label><input name="year" type="number" min="2000" max="2099" required/><br/>
-      <label>Valor</label><input name="amount" type="number" step="0.01" required/><br/>
-      <label>Data</label><input name="date" placeholder="YYYY-MM-DD"/><br/>
-      <label>Comprovante</label><input type="file" name="receipt" /><br/>
-      <label>Observação</label><input name="note" placeholder="Obs. do mês"/><br/>
-      <button class="primary">Salvar</button>
-    </form>
-    <div id="payResult" class="muted"></div>
-  `;
-  openModal(title, html);
-  document.getElementById('payForm').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const res = await fetch('/api/payments', { method:'POST', body:f });
-    const j = await res.json();
-    document.getElementById('payResult').innerText = 'OK: ' + (j.payment ? j.payment.id : JSON.stringify(j));
-  };
-}
-
-async function openMonthView(contractId, tenant){
-  const res = await fetch(`/api/contracts/${contractId}/months`);
-  const j = await res.json();
-  const rows = j.months || [];
-  let html = `<div class="muted" style="margin-bottom:8px">Inquilino: <b>${tenant}</b></div>`;
-  html += `<table><tr><th>Mês</th><th>Vencimento</th><th>Status</th><th>Comprovante (pgto)</th><th>Repasse</th></tr>`;
-  rows.forEach(m => {
-    const label = `${String(m.month).padStart(2,'0')}/${m.year}`;
-    const status = m.status === 'pago'
-      ? '<span class="pill green">Pago</span>'
-      : (m.status === 'atrasado' ? '<span class="pill red">Atrasado</span>' : '<span class="pill">Pendente</span>');
-    html += `<tr>
-      <td>${label}</td>
-      <td>${m.due_date}</td>
-      <td>${status}</td>
-      <td>${m.rent_payment?.receipt_file ? `<a href="${m.rent_payment.receipt_file}" target="_blank">ver</a>` : '-'}</td>
-      <td>${m.transfer_payment?.receipt_file ? `<a href="${m.transfer_payment.receipt_file}" target="_blank">ver</a>` : '-'}</td>
-    </tr>`;
-  });
-  html += `</table>`;
-  openModal('Meses do contrato', html);
-}
-
-document.getElementById('loadAlerts').onclick = async () => {
-  const res = await fetch('/api/alerts?days=7');
-  const j = await res.json();
-  const arr = j.alerts || [];
-  if (!arr.length) {
-    document.getElementById('alerts').innerHTML = '<div class="muted">Sem alertas nos próximos 7 dias.</div>';
-    return;
-  }
-  let html = '<table><tr><th>Contrato</th><th>Inquilino</th><th>Vencimento</th><th>Status</th></tr>';
-  arr.forEach(a => {
-    const cls = a.status==='vencido' ? 'pill red' : 'pill';
-    html += `<tr>
-      <td>${a.contract_id}</td>
-      <td>${a.tenant}</td>
-      <td>${a.due_date}</td>
-      <td><span class="${cls}">${a.status}</span></td>
-    </tr>`;
-  });
-  html += '</table>';
-  document.getElementById('alerts').innerHTML = html;
-};
-
-loadContracts();
-</script>
+  <script src="/app.js"></script>
 </body>
 </html>

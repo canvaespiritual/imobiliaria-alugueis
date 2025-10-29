@@ -1,30 +1,37 @@
 // db.js - usando sqlite3 (puro, sem compilação nativa)
+const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
-const db = new sqlite3.Database('./data.db');
+
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data.db');
+const db = new sqlite3.Database(DB_PATH);
+
 
 function init() {
   db.serialize(() => {
     db.run(`
-      CREATE TABLE IF NOT EXISTS properties (
-        id TEXT PRIMARY KEY,
-        address TEXT,
-        owner_name TEXT
-      );
-    `);
+        CREATE TABLE IF NOT EXISTS properties (
+    id TEXT PRIMARY KEY,
+    address TEXT,
+    owner_name TEXT,
+    property_type TEXT  -- novo: tipo do imóvel
+  );
+`);
     db.run(`
-      CREATE TABLE IF NOT EXISTS contracts (
-        id TEXT PRIMARY KEY,
-        property_id TEXT,
-        tenant_name TEXT,
-        rent_value REAL,
-        commission REAL,
-        start_date TEXT,
-        due_day INTEGER,
-        penalty_percent REAL,
-        contract_file TEXT,
-        active INTEGER DEFAULT 1,
-        FOREIGN KEY(property_id) REFERENCES properties(id)
-      );
+          CREATE TABLE IF NOT EXISTS contracts (
+      id TEXT PRIMARY KEY,
+      property_id TEXT,
+      tenant_name TEXT,
+      rent_value REAL,
+      commission REAL,
+      start_date TEXT,
+      due_day INTEGER,
+      penalty_percent REAL,
+      contract_file TEXT,
+      active INTEGER DEFAULT 1,
+      end_contract_date TEXT,   -- novo: data de término do contrato (YYYY-MM-DD)
+      FOREIGN KEY(property_id) REFERENCES properties(id)
+    );
+
     `);
     db.run(`
       CREATE TABLE IF NOT EXISTS payments (
@@ -55,6 +62,20 @@ function init() {
     safeAlter('kind', 'TEXT');
     safeAlter('month', 'INTEGER');
     safeAlter('year', 'INTEGER');
+    // --- NOVO: colunas extras para propriedades/contratos ---
+const safeAlterTable = (table, col, def) => {
+  db.all(`PRAGMA table_info(${table})`, [], (e, rows) => {
+    if (e) return;
+    const has = rows.some(r => r.name === col);
+    if (!has) db.run(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  });
+};
+safeAlterTable('properties', 'status', 'TEXT');        // 'ocupado' | 'desocupado'
+safeAlterTable('properties', 'created_at', 'TEXT');    // ISO
+safeAlterTable('contracts', 'status', 'TEXT');         // 'ativo' | 'encerrado'
+safeAlterTable('contracts', 'end_date', 'TEXT');       // ISO
+safeAlterTable('properties', 'property_type', 'TEXT');
+safeAlterTable('contracts',  'end_contract_date', 'TEXT');
   });
 }
 

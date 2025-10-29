@@ -1,0 +1,257 @@
+:root {
+  --bg: #fff;
+  --text: #111;
+  --muted: #666;
+  --border: #e6e6e6;
+  --accent: #0b5fff;
+  --ok: #0a0;
+  --danger: #d12;
+}
+
+/* ---------- GERAL ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ---------- MENU LATERAL ---------- */
+.sidemenu {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 240px;
+  padding: 16px;
+  border-right: 1px solid var(--border);
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.brand {
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.sidemenu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tablink {
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tablink.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.menu-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- BOTÕES ---------- */
+.ghost {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* ---------- CONTEÚDO ---------- */
+.content {
+  margin-left: 240px;
+  padding: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- ABAS ---------- */
+.tab {
+  display: none;
+}
+
+.tab.active {
+  display: block;
+}
+
+/* ---------- ELEMENTOS ---------- */
+.toolbar {
+  margin: 8px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+
+input,
+select,
+button {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.tablewrap {
+  overflow-x: auto;
+}
+
+/* ---------- TABELAS ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #ddd;
+  font-size: 12px;
+}
+
+.badge.ok {
+  background: #eefbea;
+  color: #085;
+  border-color: #9d9;
+}
+
+.badge.late {
+  background: #fee;
+  color: #b00;
+  border-color: #f88;
+}
+
+tr.inactive {
+  opacity: 0.55;
+}
+
+tr.late {
+  background: #fff6f6;
+}
+
+/* ---------- MODAL ---------- */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.modalbox {
+  background: #fff;
+  border-radius: 12px;
+  max-width: 92vw;
+  width: 680px;
+}
+
+.modalhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+}
+
+#modalBody {
+  padding: 16px;
+}
+
+/* ---------- RESPONSIVO ---------- */
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(260px, 1fr));
+  }
+
+  .content {
+    margin-left: 0;
+    padding-top: 80px; /* aumentei espaço pra não encobrir filtros */
+  }
+
+  .sidemenu {
+    position: fixed;
+    top: 0;           /* fixo no topo */
+    bottom: auto;
+    height: auto;
+    width: 100%;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    justify-content: space-around;
+  }
+
+  .sidemenu nav {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .menu-bottom {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
